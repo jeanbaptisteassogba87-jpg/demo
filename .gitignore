@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+src/main/resources/application-local.properties
+
+# Database files
+data/
+
+# Environment files
+.env

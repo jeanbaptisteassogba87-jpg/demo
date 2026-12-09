@@ -1,7 +1,10 @@
 
 package com.example.demo.service;
 
+import com.example.demo.dto.request.TaskRequest;
+import com.example.demo.dto.response.TaskResponse;
 import com.example.demo.entity.Task;
+import com.example.demo.mapper.TaskMapper;
 import com.example.demo.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,34 +22,46 @@ public class TaskService {
     }
 
     // Créer une tâche
-    public Task createTask(Task task) {
-        return taskRepository.save(task);
+    public TaskResponse createTask(TaskRequest request) {
+
+        Task task = TaskMapper.toEntity(request);
+
+        Task savedTask = taskRepository.save(task);
+
+        return TaskMapper.toResponse(savedTask);
     }
 
     // Récupérer toutes les tâches
-    public List<Task> getAllTasks() {
-        return taskRepository.findAll();
+    public List<TaskResponse> getAllTasks() {
+        return taskRepository.findAll()
+                .stream()
+                .map(TaskMapper::toResponse)
+                .toList();
     }
 
     // Récupérer une tâche par son identifiant
-    public Optional<Task> getTaskById(Long id) {
-        return taskRepository.findById(id);
+    public Optional<TaskResponse> getTaskById(Long id) {
+        return taskRepository.findById(id)
+                .map(TaskMapper::toResponse);
     }
 
     // Modifier une tâche
-    public Task updateTask(Long id, Task updatedTask) {
+    public TaskResponse updateTask(Long id, TaskRequest request) {
+
         Task existingTask = taskRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Tâche introuvable avec l'identifiant : " + id)
                 );
 
-        existingTask.setTitle(updatedTask.getTitle());
-        existingTask.setDescription(updatedTask.getDescription());
-        existingTask.setStatus(updatedTask.getStatus());
-        existingTask.setPriority(updatedTask.getPriority());
-        existingTask.setDueDate(updatedTask.getDueDate());
+        existingTask.setTitle(request.getTitle());
+        existingTask.setDescription(request.getDescription());
+        existingTask.setStatus(request.getStatus());
+        existingTask.setPriority(request.getPriority());
+        existingTask.setDueDate(request.getDueDate());
 
-        return taskRepository.save(existingTask);
+        Task updatedTask = taskRepository.save(existingTask);
+
+        return TaskMapper.toResponse(updatedTask);
     }
 
     // Supprimer une tâche

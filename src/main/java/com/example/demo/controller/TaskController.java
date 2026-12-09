@@ -1,11 +1,12 @@
-
 package com.example.demo.controller;
 
-import com.example.demo.entity.Task;
+import com.example.demo.dto.request.TaskRequest;
+import com.example.demo.dto.response.TaskResponse;
 import com.example.demo.service.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+        import java.util.List;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -13,26 +14,25 @@ public class TaskController {
 
     private final TaskService taskService;
 
-    // Injection du Service par constructeur
     public TaskController(TaskService taskService) {
         this.taskService = taskService;
     }
 
     // Créer une tâche
     @PostMapping
-    public Task createTask(@RequestBody Task task) {
-        return taskService.createTask(task);
+    public TaskResponse createTask(@Valid @RequestBody TaskRequest request) {
+        return taskService.createTask(request);
     }
 
     // Récupérer toutes les tâches
     @GetMapping
-    public List<Task> getAllTasks() {
+    public List<TaskResponse> getAllTasks() {
         return taskService.getAllTasks();
     }
 
     // Récupérer une tâche par son identifiant
     @GetMapping("/{id}")
-    public Task getTaskById(@PathVariable Long id) {
+    public TaskResponse getTaskById(@PathVariable Long id) {
         return taskService.getTaskById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Tâche introuvable avec l'identifiant : " + id)
@@ -41,11 +41,11 @@ public class TaskController {
 
     // Modifier une tâche
     @PutMapping("/{id}")
-    public Task updateTask(
+    public TaskResponse updateTask(
             @PathVariable Long id,
-            @RequestBody Task task) {
+            @Valid @RequestBody TaskRequest request) {
 
-        return taskService.updateTask(id, task);
+        return taskService.updateTask(id, request);
     }
 
     // Supprimer une tâche
